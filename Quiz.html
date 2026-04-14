@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Der Trafikant Quiz</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+body { background: linear-gradient(135deg,#0f172a,#1e293b); }
+</style>
+</head>
+<body class="text-white">
+
+<div class="flex">
+  <!-- Quiz Bereich -->
+  <div class="w-2/3 p-6">
+    <h1 class="text-3xl font-bold mb-4">📚 Der Trafikant Quiz</h1>
+
+    <div id="startScreen">
+      <input id="nameInput" placeholder="Dein Name" class="p-2 text-black rounded">
+      <button onclick="startQuiz()" class="bg-blue-500 px-4 py-2 rounded ml-2">Start</button>
+    </div>
+
+    <div id="quizScreen" class="hidden">
+      <div id="questionBox" class="mb-4 text-xl"></div>
+      <div id="answers" class="space-y-2"></div>
+    </div>
+
+    <div id="endScreen" class="hidden">
+      <h2 class="text-2xl mb-2">Fertig!</h2>
+      <p id="resultText"></p>
+      <button onclick="startQuiz()" class="bg-green-500 px-4 py-2 mt-3 rounded">Nochmal spielen</button>
+    </div>
+  </div>
+
+  <!-- Leaderboard -->
+  <div class="w-1/3 bg-slate-900 p-4">
+    <h2 class="text-xl font-bold mb-2">🏆 Leaderboard</h2>
+    <ul id="leaderboard"></ul>
+  </div>
+</div>
+
+<script>
+const questionPool = [
+  {q:"Wie heißt die Hauptfigur des Romans?", a:["Franz Huchel","Karl Gruber","Otto Seidel","Paul Kramer"], c:0},
+  {q:"Aus welcher Region stammt Franz ursprünglich?", a:["Wien","Salzburg","Salzkammergut","Tirol"], c:2},
+  {q:"Warum zieht Franz nach Wien?", a:["Um zu studieren","Um zu arbeiten","Um Familie zu besuchen","Wegen einer Krankheit"], c:1},
+  {q:"Was ist eine Trafik?", a:["Ein Restaurant","Ein Tabak- und Zeitungsladen","Eine Buchhandlung","Ein Café"], c:1},
+  {q:"Wie heißt der Trafikant, bei dem Franz arbeitet?", a:["Otto Trsnjek","Karl Meier","Hans Berger","Josef Leitner"], c:0},
+  {q:"Wie wird der Trafikant charakterisiert?", a:["Streng und kalt","Freundlich und väterlich","Uninteressiert","Aggressiv"], c:1},
+  {q:"In wen verliebt sich Franz?", a:["Anezka","Maria","Clara","Sophie"], c:0},
+  {q:"Wie verhält sich Anezka gegenüber Franz?", a:["Liebevoll und treu","Unberechenbar und distanziert","Gleichgültig","Feindselig"], c:1},
+  {q:"Welches große politische Ereignis bildet den Hintergrund?", a:["Der Erste Weltkrieg","Der Anschluss Österreichs an Deutschland","Die Französische Revolution","Der Kalte Krieg"], c:1},
+  {q:"Wie verändert sich das Leben in Wien im Verlauf der Handlung?", a:["Es wird freier","Es wird repressiver und gefährlicher","Es bleibt gleich","Es wird friedlicher"], c:1},
+
+  {q:"Welche Rolle spielt Sigmund Freud im Buch?", a:["Er ist Franz’ Lehrer","Er ist ein Bekannter und Gesprächspartner","Er ist ein Verwandter","Er ist ein Gegner"], c:1},
+  {q:"Worüber spricht Franz häufig mit Freud?", a:["Politik und Wirtschaft","Liebe und Gefühle","Sport","Technik"], c:1},
+  {q:"Was lernt Franz im Laufe der Geschichte hauptsächlich?", a:["Handwerkliche Fähigkeiten","Den Umgang mit Menschen und Gefühlen","Mathematik","Fremdsprachen"], c:1},
+  {q:"Wie reagiert Franz auf politische Ungerechtigkeit?", a:["Er ignoriert sie","Er passt sich an","Er beginnt, Stellung zu beziehen","Er verlässt das Land sofort"], c:2},
+  {q:"Welche Bedeutung haben Zeitungen in der Trafik?", a:["Sie sind unwichtig","Sie spiegeln die politische Lage wider","Sie dienen nur zur Dekoration","Sie werden kaum verkauft"], c:1},
+  {q:"Wie entwickelt sich Franz’ Persönlichkeit?", a:["Er bleibt naiv","Er wird selbstbewusster und reifer","Er wird ängstlicher","Er verändert sich nicht"], c:1},
+  {q:"Was passiert mit dem Trafikanten im Verlauf der Geschichte?", a:["Er wird befördert","Er gerät in Konflikt mit dem Regime","Er zieht um","Er wird reich"], c:1},
+  {q:"Welche Stimmung dominiert gegen Ende des Buches?", a:["Hoffnungsvoll","Humorvoll","Bedrückend und ernst","Neutral"], c:2},
+  {q:"Welche Themen stehen im Zentrum des Romans?", a:["Liebe, Politik und Erwachsenwerden","Nur Abenteuer","Nur Krieg","Nur Familie"], c:0},
+  {q:"Wie lässt sich das Ende am besten beschreiben?", a:["Klar glücklich","Offen und nachdenklich","Komplett humorvoll","Ohne Bedeutung"], c:1},
+
+  {q:"Welche Beziehung hat Franz zu seiner Mutter?", a:["Sehr distanziert","Eng und unterstützend","Feindselig","Unbekannt"], c:1},
+  {q:"Was symbolisiert Franz’ Entwicklung?", a:["Stillstand","Erwachsenwerden in schwierigen Zeiten","Reichtum","Macht"], c:1},
+  {q:"Wie wird Wien im Buch dargestellt?", a:["Als idyllisches Dorf","Als lebendige, aber zunehmend gefährliche Stadt","Als verlassen","Als rein touristisch"], c:1},
+  {q:"Warum ist Franz oft unsicher?", a:["Wegen fehlender Bildung","Wegen seiner Gefühle und neuen Erfahrungen","Wegen Krankheit","Wegen Geldproblemen"], c:1},
+  {q:"Welche Rolle spielt die Liebe in Franz’ Leben?", a:["Keine wichtige Rolle","Sie prägt seine Entwicklung stark","Nur nebensächlich","Nur am Anfang wichtig"], c:1},
+  {q:"Wie geht Franz mit Enttäuschungen um?", a:["Er ignoriert sie","Er wächst daran","Er gibt sofort auf","Er wird aggressiv"], c:1},
+  {q:"Was zeigt der Roman über die Gesellschaft der Zeit?", a:["Sie ist stabil und ruhig","Sie ist im Umbruch und von Angst geprägt","Sie ist egalitär","Sie ist unbedeutend"], c:1},
+  {q:"Welche Bedeutung hat Mut im Buch?", a:["Er spielt keine Rolle","Er ist entscheidend für persönliche Entscheidungen","Er wird bestraft","Er ist nur für Nebenfiguren wichtig"], c:1},
+  {q:"Was macht den Trafikanten zu einer wichtigen Figur?", a:["Sein Reichtum","Seine Lebenserfahrung und Unterstützung für Franz","Seine Macht","Sein Beruf"], c:1},
+  {q:"Welche Aussage trifft am besten auf den Roman zu?", a:["Ein reines Liebesdrama","Eine Geschichte über Erwachsenwerden in politisch schwieriger Zeit","Ein Fantasy-Roman","Ein Krimi"], c:1}
+];
+
+let currentQuestions = [];
+let currentIndex = 0;
+let correct = 0;
+let startTime;
+let playerName = "";
+
+function startQuiz(){
+  playerName = document.getElementById("nameInput").value || "Anonym";
+  document.getElementById("startScreen").classList.add("hidden");
+  document.getElementById("endScreen").classList.add("hidden");
+  document.getElementById("quizScreen").classList.remove("hidden");
+
+  currentQuestions = shuffle(questionPool).slice(0,10);
+  currentIndex = 0;
+  correct = 0;
+  startTime = Date.now();
+
+  showQuestion();
+}
+
+function showQuestion(){
+  let q = currentQuestions[currentIndex];
+  document.getElementById("questionBox").innerText = (currentIndex+1)+". "+q.q;
+
+  let answersDiv = document.getElementById("answers");
+  answersDiv.innerHTML = "";
+
+  q.a.forEach((ans,i)=>{
+    let btn = document.createElement("button");
+    btn.innerText = ans;
+    btn.className = "block w-full bg-slate-700 p-2 rounded hover:bg-blue-500";
+    btn.onclick = ()=>answer(i);
+    answersDiv.appendChild(btn);
+  });
+}
+
+function answer(i){
+  if(i === currentQuestions[currentIndex].c) correct++;
+  currentIndex++;
+
+  if(currentIndex >= 10){
+    endQuiz();
+  } else {
+    showQuestion();
+  }
+}
+
+function endQuiz(){
+  document.getElementById("quizScreen").classList.add("hidden");
+  document.getElementById("endScreen").classList.remove("hidden");
+
+  let time = ((Date.now()-startTime)/1000).toFixed(1);
+  document.getElementById("resultText").innerText = `Du hast ${correct}/10 richtig in ${time}s`;
+
+  saveScore(playerName, correct, time);
+  renderLeaderboard();
+}
+
+function saveScore(name, score, time){
+  let board = JSON.parse(localStorage.getItem("leaderboard")||"[]");
+  board.push({name, score, time});
+
+  board.sort((a,b)=> b.score - a.score || a.time - b.time);
+  board = board.slice(0,10);
+
+  localStorage.setItem("leaderboard", JSON.stringify(board));
+}
+
+function renderLeaderboard(){
+  let board = JSON.parse(localStorage.getItem("leaderboard")||"[]");
+  let ul = document.getElementById("leaderboard");
+  ul.innerHTML = "";
+
+  board.forEach((entry,i)=>{
+    let li = document.createElement("li");
+    li.innerText = `${i+1}. ${entry.name} - ${entry.score}/10 (${entry.time}s)`;
+    ul.appendChild(li);
+  });
+}
+
+function shuffle(array){
+  return array.sort(()=>Math.random()-0.5);
+}
+
+renderLeaderboard();
+</script>
+
+</body>
+</html>
